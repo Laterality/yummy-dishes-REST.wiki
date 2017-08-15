@@ -25,6 +25,10 @@
 <dd>string</dd>
 <dd>로그인 형태 ["native", "google"]</dd>
 
+<dt>access_token</dt>
+<dd>string</dd>
+<dd>외부 플랫폼에 의한 로그인인 경우, 액세스 토큰</dd>
+
 <dt>phone_number</dt>
 <dd>string</dd>
 <dd>휴대폰 번호 ('-' 없음, pattern: [0-9]+$ )<dd>
@@ -107,6 +111,7 @@
 	"is_admin": false,
 	"username": "JohnSmith",
 	"login_type": "native",
+	"access_token": "",
 	"phone_number": "01012345678",
 	"date_reg": "2017-08-15T06:41:41.448Z"
 	"age": 20,
