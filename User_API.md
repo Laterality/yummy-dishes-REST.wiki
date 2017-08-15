@@ -31,6 +31,9 @@
   <dt>login_type</dt>
   <dd>string</dd>
   <dd>로그인 형태 ["native", "google"]</dd>
+  <dt>access_token</dt>
+  <dd>string<dd>
+  <dd>외부 플랫폼에 의한 가입인 경우, 액세스 토큰</dd>
   <dt>phone_number</dt>
   <dd>string</dd>
   <dd>사용자 휴대폰 번호 (하이픈('-') 제외, <strong>유효성 검사 필요</strong>)
@@ -48,8 +51,8 @@
     **Content:** 
 	```
 	{ 
-		result: "ok",
-		user: UserModel
+		"result": "ok",
+		"user": UserModel
 	}
 	```
 
@@ -71,8 +74,8 @@
     **Content:** 
 	```
 	{
-		result: "fail",
-		message: "invalid parameters"
+		"result": "fail",
+		"message": "invalid parameters"
 	}
 	```
 
@@ -82,8 +85,8 @@
     **Content:** 
 	```
 	{
-		result: "fail",
-		message: "email or username duplicates"
+		"result": "fail",
+		"message": "email or username duplicates"
 	}
 	```
   OR
@@ -92,8 +95,8 @@
     **Content:**
 	```
 	{
-		result: "error",
-		message: "server fault"
+		"result": "error",
+		"message": "server fault"
 	}
 	```
 
@@ -113,5 +116,412 @@
 
 * **Notes:**
 
+  * 구글 등 타 플랫폼 계정을 이용하는 경우 본 API 호출 전에 login API를 먼저 호출해서 게정 생성 가능 여부를 확인해야 합니다.
   * `email`, `password`, `username` 등에 대해 API 호출 전에 반드시 유효성 검사가 이루어져야 합니다. 
   * 푸시알림과 개인정보 이용 동의는 생성시 기본값을 '동의함'으로 생성하므로, 필요한 경우 갱신 API를 호출해야 합니다.
+
+<br/>
+
+**사용자 로그인**
+----
+  사용자 로그인 API입니다.
+
+* **URL**
+
+  /user/login
+
+* **Method:**
+
+  `POST`
+  
+*  **URL Params**
+
+   none
+
+* **Data Params**
+
+  **Body**
+
+  <dl>
+  <dt>email</dt>
+  <dd>string</dd>
+  <dd>사용자 이메일 (<strong>유효성 검사 필요</strong>)</dd>
+  <dt>password</dt>
+  <dd>string</dd>
+  <dd>암호화되지 않은(raw) 사용자 패스워드 (<strong>유효성 검사 필요</strong>)</dd>
+  <dt>login_type</dt>
+  <dd>string</dd>
+  <dd>로그인 형태 ["native", "google"]</dd>
+  </dl>
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:**
+	```
+	{
+		"result": "ok",
+		"message": "redirect to sign up"
+	}
+	```
+	
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	<dt>user</dt>
+	<dd><a href="https://github.com/Laterality/yummy-dishes-REST/wiki/UserModel">UserModel</a></dd>
+	<dd>로그인에 성공한 경우 사용자 정보</dd>
+	</dl>
+
+  OR
+
+  * **Code:** 201 <br/>
+    **Content:** 
+	```
+	{ 
+		"result": "ok",
+		"user": {
+			...
+		}
+	}
+	```
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:** 
+	```
+	{
+		result: "fail",
+		message: "email or password incorrect"
+	}
+	```
+
+  OR
+
+  * **Code:** 405 INVALID PARAMETERS <br/>
+    **Content:** 
+	```
+	{
+		"result": "fail",
+		"message": "invalid parameters"
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		result: "error",
+		message: "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  {
+	"email": "foo@bar.com",
+	"password": "p@ssW0rd",
+	"login_type": "native",
+  }
+  ```
+
+* **Notes:**
+
+  * 로그인 타입이 `native`가 아닌 경우 status code가 200이면 
+  * `email`, `password` 등에 대해 API 호출 전에 반드시 유효성 검사가 이루어져야 합니다. 
+  * 푸시알림과 개인정보 이용 동의는 생성시 기본값을 '동의함'으로 생성하므로, 필요한 경우 갱신 API를 호출해야 합니다.
+
+<br/>
+
+**사용자 조회**
+----
+  사용자 정보 조회 API입니다.
+
+* **URL**
+
+  /user/{userId}
+
+* **Method:**
+
+  `GET`
+  
+*  **URL Params**
+
+   **Required:**
+
+   <dl>
+   <dt>userId</dt>
+   <dd>string</dd>
+   <dd>사용자의 "_id" 필드 값</dd>
+   </dl>
+
+   **Optional:**
+
+   <dl>
+   <dt>q</dt>
+   <dd>string</dd>
+   <dd>요청하는 사용자 정보(,로 분리)</dd>
+   <dd>["login_type", "phone_number", "date_reg", "age", "accept_push", "accept_privacy", "bucket", "tastes", "likes", "comments", "coupons", "cnt_reviewable", "cnt_stamp"]</dd>
+   </dl>
+
+* **Data Params**
+
+  None
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:**
+	```
+	{
+		"result": "ok",
+		"User": {
+			...
+		}
+	}
+	```
+	
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	<dt>user</dt>
+	<dd><a href="https://github.com/Laterality/yummy-dishes-REST/wiki/UserModel">UserModel</a></dd>
+	<dd>요청에 성공한 경우 사용자 정보</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:** 
+	```
+	{
+		result: "fail",
+		message: "not found"
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		result: "error",
+		message: "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  Path: GET /user/599297a54a03b51a11aa3d27?q=likes,comments,coupons
+  ```
+
+* **Notes:**
+
+  * 쿼리문자열은 대소문자 구분합니다. 소문자로만 입력해주세요.
+  * 쿼리문자열에 공백 들어가지 않음에 유의하세요.
+
+<br/>
+
+**사용자 갱신**
+----
+  사용자 정보 갱신 API입니다.
+
+* **URL**
+
+  /user/{userId}/update
+
+* **Method:**
+
+  `PUT`
+  
+*  **URL Params**
+
+   **Required:**
+
+   <dl>
+   <dt>userId</dt>
+   <dd>string</dd>
+   <dd>사용자의 "_id" 필드 값</dd>
+   </dl>
+
+* **Data Params**
+
+  <dl>
+  <dt>username</dt>
+  <dd>string</dd>
+  <dd>새로운 사용자명</dd>
+  <dt>device_id</dt>
+  <dd>string</dd>
+  <dd>새로운 device registration id</dd>
+  <dt>cnt_stamp</dt>
+  <dd>integer</dd>
+  <dd>새로운 스탬프 개수</dd>
+  </dl>
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:**
+	```
+	{
+		"result": "ok",
+	}
+	```
+	
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:** 
+	```
+	{
+		result: "fail",
+		message: "user not found"
+	}
+	```
+
+  OR
+
+  * **Code:** 409 USERNAME DUPLICATES <br/>
+    **Content:**
+	```
+	{
+		result: "fail",
+		message: "username duplicates",
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		result: "error",
+		message: "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  Path: PUT /user/599297a54a03b51a11aa3d27
+
+  {
+	  "cnt_stamp": 2,
+  }
+  ```
+
+* **Notes:**
+
+  * Request Body의 각 값은 변경하는 값만 선택하여 입력하면 됩니다.
+
+<br/>
+
+**중복 확인**
+----
+  이메일과 유저네임 중복여부를 확인하는 API입니다.
+
+* **URL**
+
+  /is/duplicates
+
+* **Method:**
+
+  `GET`
+  
+*  **URL Params**
+
+   **Required:**
+
+   <dl>
+   <dt>where</dt>
+   <dd>string</dd>
+   <dd>중복여부를 확인할 필드명</dd>
+   <dd>["email", "username"]</dd>
+   <dt>value</dt>
+   <dd>string</dd>
+   <dd>대조할 값</dd>
+   </dl>
+
+* **Data Params**
+
+  None
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:**
+	```
+	{
+		"result": "ok",
+		"message": "duplicates"
+	}
+	```
+	
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지, 요청이 성공한 경우 중복 여부["duplicates", "not duplicates""]</dd>
+	</dl>
+
+* **Error Response:**
+
+  * **Code:** 405 INVALID PARAMETERS <br/>
+    **Content:**
+	```
+	{
+		result: "fail",
+		message: "invalid parameters",
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		result: "error",
+		message: "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  Path: PUT /user/599297a54a03b51a11aa3d27
+
+  {
+	  "cnt_stamp": 2,
+  }
+  ```
+
+* **Notes:**
+
+  * Request Body의 각 값은 변경하는 값만 선택하여 입력하면 됩니다.
