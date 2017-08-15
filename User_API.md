@@ -528,13 +528,9 @@
 * **Sample Call:**
 
   ```
-  Path: PUT /user/599297a54a03b51a11aa3d27
-
-  {
-	  "cnt_stamp": 2,
-  }
+  Path: GET /is/duplicates?where=username&value=Lauren
   ```
 
 * **Notes:**
 
-  * Request Body의 각 값은 변경하는 값만 선택하여 입력하면 됩니다.
+  * 쿼리문자열 둘 다 필수사항입니다.
