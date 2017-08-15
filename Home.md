@@ -20,7 +20,7 @@ static file path: /public
 * Product
 * Sale Info & Time sale
 * Taste
-* User
+* [User](https://github.com/Laterality/yummy-dishes-REST/wiki/User_API)
 
 
 ## Data Model
