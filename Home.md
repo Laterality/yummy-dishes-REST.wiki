@@ -26,4 +26,4 @@
 * Product
 * SaleInfo
 * Taste
-* User
+* [User](https://github.com/Laterality/yummy-dishes-REST/wiki/UserModel)
