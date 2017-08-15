@@ -3,8 +3,11 @@
 '냠냠첩첩' REST API 문서입니다. 이하는 본 문서의 인덱스입니다.
 
 latest version: 1.0
+
 base url: http://apps.primitive.kr/yd
+
 api path: /api/v1
+
 static file path: /public
 
 ## API
