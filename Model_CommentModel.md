@@ -30,7 +30,7 @@
 <dd>평점</dd>
 
 <dt>tastes</dt>
-<dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_TasteModel">ProductModel</a>&gt;</dd>
+<dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_TasteModel">TasteModel</a>&gt;</dd>
 <dd>입맛</dd>
 
 <dt>content<dt>
