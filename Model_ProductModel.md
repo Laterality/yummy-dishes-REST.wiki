@@ -53,7 +53,7 @@
 
 ```
 {
-	"_id": "5993cce589d47e657b885ba3"
+	"_id": "5993cce589d47e657b885ba3",
 	"name": "Product1",
 	"price": 3000,
 	"ingredient": "ing1, ing2, ing3, ...",
