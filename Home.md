@@ -25,13 +25,13 @@ static file path: /public
 
 ## Data Model
 
-* Category
-* Comment
-* Coupon
-* Image
-* Notice
-* Order
-* Product
-* SaleInfo
-* Taste
+* [Category](https://github.com/Laterality/yummy-dishes-REST/wiki/Model_CategoryModel)
+* [Comment](https://github.com/Laterality/yummy-dishes-REST/wiki/Model_CommentModel)
+* [Coupon](https://github.com/Laterality/yummy-dishes-REST/wiki/Model_CouponModel)
+* [Image](https://github.com/Laterality/yummy-dishes-REST/wiki/Model_ImageModel)
+* [Notice](https://github.com/Laterality/yummy-dishes-REST/wiki/Model_NoticeModel)
+* [Order](https://github.com/Laterality/yummy-dishes-REST/wiki/Model_OrderModel)
+* [Product](https://github.com/Laterality/yummy-dishes-REST/wiki/Model_ProductModel)
+* [SaleInfo](https://github.com/Laterality/yummy-dishes-REST/wiki/Model_SaleInfoModel)
+* [Taste](https://github.com/Laterality/yummy-dishes-REST/wiki/Model_TasteModel)
 * [User](https://github.com/Laterality/yummy-dishes-REST/wiki/UserModel)
