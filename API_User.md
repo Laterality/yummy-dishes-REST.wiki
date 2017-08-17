@@ -459,7 +459,7 @@
 
 * **URL**
 
-  /is/duplicates
+  /user/is/duplicates
 
 * **Method:**
 
@@ -528,7 +528,7 @@
 * **Sample Call:**
 
   ```
-  Path: GET /is/duplicates?where=username&value=Lauren
+  Path: GET /user/is/duplicates?where=username&value=Lauren
   ```
 
 * **Notes:**
