@@ -21,9 +21,17 @@
 <dd>integer</dd>
 <dd>제품 가격</dd>
 
+<dt>amount</dt>
+<dd>string</dd>
+<dd>분량</dd>
+
 <dt>ingredient</dt>
 <dd>string</dd>
-<dd>유저네임</dd>
+<dd>재료</dd>
+
+<dt>contents</dt>
+<dd>Array&lt;string&gt;</dd>
+<dd>본문 내용</dd>
 
 <dt>category</dt>
 <dd><a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_CategoryModel">CategoryModel</a></dd>
@@ -56,7 +64,12 @@
 	"_id": "5993cce589d47e657b885ba3",
 	"name": "Product1",
 	"price": 3000,
+	"amount": "2인분(600g)",
 	"ingredient": "ing1, ing2, ing3, ...",
+	"contents": [
+		"lorem ipsum dolor sit amet",
+		"consectetur adipisicing elit",
+	],
 	"category": {
 		"text": "Cat1"
 	},
