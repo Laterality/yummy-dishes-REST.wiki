@@ -17,6 +17,10 @@
 <dd>string</dd>
 <dd>카테고리명</dd>
 
+<dt>products</dt>
+<dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_ProductModel">ProductModel</a>&gt;</dd>
+<dd>해당 카테고리에 속한 제품 배열</dd>
+
 </dl>
 
 <br/>
@@ -26,6 +30,14 @@
 ```
 {
 	"_id": "59930dcbd5b72c3903bd405d",
-	"name": "짭짤"
+	"name": "짭짤",
+	"product": [
+		{
+			name: "product1",
+			price: 2000,
+			...
+		},
+		...
+	]
 }
 ```
