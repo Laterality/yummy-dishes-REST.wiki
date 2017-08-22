@@ -12,12 +12,13 @@ static file path: /public
 
 ## API
 
+* [Category](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Category)
 * Comment
 * Coupon
 * Like
 * Notice
 * Order
-* Product
+* [Product](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Product)
 * Sale Info & Time sale
 * Taste
 * [User](https://github.com/Laterality/yummy-dishes-REST/wiki/User_API)
