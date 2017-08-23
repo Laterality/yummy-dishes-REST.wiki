@@ -376,6 +376,9 @@
 * **Data Params**
 
   <dl>
+  <dt>email</dt>
+  <dd>string</dd>
+  <dd>새로운 이메일</dd>
   <dt>username</dt>
   <dd>string</dd>
   <dd>새로운 사용자명</dd>
