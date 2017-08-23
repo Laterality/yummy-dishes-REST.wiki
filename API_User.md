@@ -7,6 +7,7 @@
 * [사용자 로그인](#사용자-로그인)
 * [사용자 조회](#사용자-조회)
 * [사용자 갱신](#사용자-갱신)
+* [사용자 제거](#사용자-제거)
 * [중복 확인](#중복-확인)
 
 ---
@@ -248,7 +249,8 @@
 
 * **Notes:**
 
-  * 로그인 타입이 `native`가 아닌 경우 status code가 200이면 
+  * 외부계정 회원의 경우 회원가입 전에 본 API를 호출해서 회원가입 여부를 확인해주세요.
+  * `login_type`이 `native`가 아닌 경우 status code가 200이면 외부계정 사용자의 회원가입이 필요한 경우이므로 클라이언트에서 이를 처리해야 합니다.
   * `email`, `password` 등에 대해 API 호출 전에 반드시 유효성 검사가 이루어져야 합니다. 
   * 푸시알림과 개인정보 이용 동의는 생성시 기본값을 '동의함'으로 생성하므로, 필요한 경우 갱신 API를 호출해야 합니다.
 
@@ -450,6 +452,84 @@
 * **Notes:**
 
   * Request Body의 각 값은 변경하는 값만 선택하여 입력하면 됩니다.
+
+## **사용자 제거**
+----
+  사용자를 제거하는 API입니다.
+
+* **URL**
+
+  /user/{userId}/delete
+
+* **Method:**
+
+  `GET`
+  
+*  **URL Params**
+
+   **Required:**
+
+   <dl>
+   <dt>userId</dt>
+   <dd>string</dd>
+   <dd>제거할 사용자의 "_id" 필드값</dd>
+   </dl>
+
+* **Data Params**
+
+  None
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:**
+	```
+	{
+		"result": "ok"
+	}
+	```
+	
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	</dl>
+
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:**
+	```
+	{
+		result: "fail",
+		message: "not found",
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		result: "error",
+		message: "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  Path: GET /user/is/duplicates?where=username&value=Lauren
+  ```
+
+* **Notes:**
+
+  * 쿼리문자열 둘 다 필수사항입니다.
+
 
 <br/>
 
