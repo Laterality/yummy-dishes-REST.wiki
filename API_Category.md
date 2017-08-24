@@ -125,9 +125,9 @@
 	```
 	{ 
 		"result": "ok",
-		"category": {
+		"categories": [
 			...
-		}
+		]
 	}
 	```
 
@@ -140,7 +140,7 @@
 	<dd>처리 결과에 대한 추가 메시지</dd>
 	<dt>categories</dt>
 	<dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_CategoryModel">CategoryModel</a>&gt;</dd>
-	<dd>요청이 성공한 경우 생성된 카테고리 정보</dd>
+	<dd>카테고리 리스트</dd>
 	</dl>
  
 * **Error Response:**
@@ -157,9 +157,7 @@
 * **Sample Call:**
 
   ```
-  {
-	"name": "Product1"
-  }
+  GET /category/categories
   ```
 
 * **Notes:**
@@ -204,9 +202,12 @@
 	```
 	{ 
 		"result": "ok",
-		"products": [
-			...
-		]
+		"category": {
+			"_id": "...",
+			"products": [
+				...
+			]
+		}
 	}
 	```
 
@@ -217,9 +218,19 @@
 	<dt>message</dt>
 	<dd>string</dd>
 	<dd>처리 결과에 대한 추가 메시지</dd>
+	<dt>category</dt>
+	<dd><a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_CategoryModel">CategoryModel</a></dd>
+	<dd>조회된 카테고리</dd>
+	<dd>
+	<dl>
+	<dt>_id</dt>
+	<dd>string</dd>
+	<dd>카테고리 식별자</dd>
 	<dt>products</dt>
 	<dd>Array&lt;<a href= "https://github.com/Laterality/yummy-dishes-REST/wiki/Model_ProductModel">ProductModel</a>&gt;</dd>
 	<dd>해당 카테고리에 속한 제품</dd>
+	</dl>
+	</dd>
 	</dl>
  
 * **Error Response:**
