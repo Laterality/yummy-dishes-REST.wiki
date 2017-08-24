@@ -5,6 +5,7 @@
 
 * [카테고리 등록](#카테고리-등록)
 * [카테고리 조회](#카테고리-조회)
+* [카테고리 단위 제품 조회](#카테고리-단위-제품-조회)
 * [카테고리 갱신](#카테고리-갱신)
 * [카테고리 제거](#카테고리-제거)
 
@@ -159,6 +160,105 @@
   {
 	"name": "Product1"
   }
+  ```
+
+* **Notes:**
+
+   None
+
+<br/>
+
+## **카테고리 단위 제품 조회**
+----
+  카테고리를 갱신하는 API입니다.
+
+* **URL**
+
+  /{categoryId}/products
+
+* **Method:**
+
+  `GET`
+  
+*  **URL Params**
+
+   **Required:**<br/>
+	<dl>
+	<dt>categoryId</dt>
+	<dd>string</dd>
+	<dd>카테고리의 "_id" 필드</dd>
+	<dt>q</dt>
+	<dd>string</dd>
+	<dd>반환받을 제품 필드(,로 구분), `name`와 `price`는 기본값</dd>
+	<dd>["amount", "ingredient", "contents", "date_reg", "cnt_like", "avg_rate", "images"]
+	</dl>
+
+* **Data Params**
+
+   none
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:** 
+	```
+	{ 
+		"result": "ok",
+		"products": [
+			...
+		]
+	}
+	```
+
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	<dt>products</dt>
+	<dd>Array&lt;<a href= "https://github.com/Laterality/yummy-dishes-REST/wiki/Model_ProductModel">ProductModel</a>&gt;</dd>
+	<dd>해당 카테고리에 속한 제품</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND
+    **Content:**
+	```
+	{
+		"result": "fail",
+		"message": "not found"
+	}
+	```
+
+  OR
+
+  * **Code:** 405 INVALID PARAMETERS
+    **Content:**
+	```
+	{
+		"result": "fail",
+		"message": "invalid parameters"
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		"result": "error",
+		"message": "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  GET /category/59930dcbd5b72c3903bd405d/products?q=amount,cnt_like
   ```
 
 * **Notes:**
