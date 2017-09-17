@@ -9,6 +9,8 @@
 * [사용자 갱신](#사용자-갱신)
 * [사용자 제거](#사용자-제거)
 * [중복 확인](#중복-확인)
+* [리뷰 조회](#리뷰-조회)
+* [쿠폰 조회](#쿠폰-조회)
 
 ---
 
@@ -617,3 +619,170 @@
 * **Notes:**
 
   * 쿼리문자열 둘 다 필수사항입니다.
+
+<br/>
+
+  ## **리뷰 조회**
+----
+  사용자가 작성한 리뷰 리스트를 반환합니다.
+
+* **URL**
+
+  /user/{userId}/comments
+
+* **Method:**
+
+  `GET`
+  
+*  **URL Params**
+
+   **Required:**
+	<dl>
+	<dt>userId</dt>
+	<dd>사용자의 "_id" 필드값</dd>
+	</dl>
+
+* **Data Params**
+
+   None
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:** 
+	```
+	{ 
+		"result": "ok",
+		"comments": [
+			...
+		]
+	}
+	```
+
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	<dt>comments</dt>
+	<dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_CommentModel">CommentModel</a>&gt;</dd>
+	<dd>요청이 성공한 경우 작성한 리뷰 목록</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:** 
+	```
+	{
+		"result": "fail",
+		"message": "not found"
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		"result": "error",
+		"message": "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  GET /user/599297a54a03b51a11aa3d27/comments
+  ```
+
+* **Notes:**
+
+   None
+
+<br/>
+
+  ## **쿠폰 조회**
+----
+  사용자가 보유한 쿠폰 중, 사용 가능한 쿠폰 리스트를 반환합니다.
+
+* **URL**
+
+  /user/{userId}/coupons
+
+* **Method:**
+
+  `GEt`
+  
+*  **URL Params**
+
+   **Required:**
+	<dl>
+	<dt>userId</dt>
+	<dd>string</dd>
+	<dd>사용자의 "_id" 필드 값</dd>
+	</dl>
+
+* **Data Params**
+
+   None
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:** 
+	```
+	{ 
+		"result": "ok",
+		"coupons": [
+			...
+		]
+	}
+	```
+
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	<dt>coupons</dt>
+	<dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_CouponModel">CouponModel</a>&gt;</dd>
+	<dd>요청이 성공한 경우 쿠폰 리스트</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:** 
+	```
+	{
+		"result": "fail",
+		"message": "not found"
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		"result": "error",
+		"message": "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  GET /user/599297a54a03b51a11aa3d27/coupons
+  ```
+
+* **Notes:**
+
+   None
