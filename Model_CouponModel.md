@@ -1,4 +1,4 @@
-`OrderModel`에 대해 설명하는 문서입니다.
+`CouponModel`에 대해 설명하는 문서입니다.
 
 * [정의](#정의)
 * [예제](#example)
@@ -32,6 +32,9 @@
 <dt>available</dt>
 <dd>boolean</dd>
 <dd>쿠폰 사용 가능여부</dd>
+
+<dt>owner</dt>
+<dd><a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_UserModel">UserModel</a></dd>
 
 </dl>
 
