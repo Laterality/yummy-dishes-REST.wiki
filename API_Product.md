@@ -498,11 +498,11 @@
 
   ## **리뷰 조회**
 ----
-  리뷰 
+  해당 제품에 대해 작성된 리뷰 리스트를 반환합니다.
 
 * **URL**
 
-  /{productId}/comments
+  /product/{productId}/comments
 
 * **Method:**
 
@@ -591,3 +591,5 @@
   ```
 
 * **Notes:**
+
+   None
