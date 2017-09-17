@@ -4,7 +4,7 @@
 
 latest version: 1.0
 
-base url: http://apps.primitive.kr/yd
+base url: http://trailblazer.latera.kr/yd
 
 api path: /api/v1
 
@@ -13,14 +13,14 @@ static file path: /public
 ## API
 
 * [Category](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Category)
-* Comment
-* Coupon
+* [Comment](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Comment)
+* [Coupon](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Coupon)
 * Like
 * Notice
 * Order
 * [Product](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Product)
 * Sale Info & Time sale
-* Taste
+* [Taste](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Taste)
 * [User](https://github.com/Laterality/yummy-dishes-REST/wiki/User_API)
 
 
