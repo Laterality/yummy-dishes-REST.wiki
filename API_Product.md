@@ -52,7 +52,7 @@
   <dd>카테고리의 "_id" 필드</dd>
   <dt>image_ids</dt>
   <dd>Array&lt;string&gt;<dd>
-  <dd>업로드된 이미지의 "_id"필드값 배열</dd>
+  <dd>업로드된 이미지의 "_id" 필드값 배열</dd>
   </dl>
 
 * **Success Response:**
@@ -83,7 +83,7 @@
 * **Error Response:**
 
   * **Code:** 405 INVALID PARAMETERS <br/>
-    **Content:** 
+    **Content:**
 	```
 	{
 		"result": "fail",
@@ -116,7 +116,7 @@
 		...
 	]
 	"category": "5993cce589d47e657b885ba3",
-	"images": [
+	"image_ids": [
 		"5993cce589d47e657b885ba3",
 		...
 	]
@@ -209,6 +209,7 @@
 * **Sample Call:**
 
   ```
+  # _id필드값이 599297a54a03b51a11aa3d27인 제품의 평균 평점과 이미지를 반환
   GET /product/599297a54a03b51a11aa3d27?q=cnt_like,avg_rate,image
   ```
 
@@ -303,7 +304,7 @@
 	```
 	{
 		"result": "fail",
-		"message": "invalid parameters"
+		"message": "invalid parameter: productId"
 	}
 	```
 
@@ -330,7 +331,7 @@
 * **Notes:**
 
   * 입력값 유효성 검사 해주세요, 꼭!
-  * Request Body에는 변경할 항목만 있으면 됩니다.
+  * Request Body에는 변경할 항목만 있으면 됩니다. 변경사항 없는 항목은 빈 문자열 혹은 숫자 타입인 경우 0 미만의 값을 넣어주세요
 
 <br/>
 
