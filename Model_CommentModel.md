@@ -27,7 +27,7 @@
 
 <dt>rate</dt>
 <dd>integer</dd>
-<dd>평점</dd>
+<dd>평점(1~5)</dd>
 
 <dt>tastes</dt>
 <dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_TasteModel">TasteModel</a>&gt;</dd>
@@ -47,6 +47,19 @@
 </dl>
 </dd>
 
+<dt>reply</dt>
+<dd>답글</dd>
+<dd>
+<dl>
+<dt>content</dt>
+<dd>string</dd>
+<dd>답글 내용</dd>
+<dt>author</dt>
+<dd><a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_UserModel">UserModel</a></dd>
+<dd>답글 작성자</dd>
+</dl>
+
+</dd>
 </dl>
 
 <br/>
@@ -80,6 +93,14 @@
 			},
 			...
 		]
+	},
+	"reply": {
+		"content": "reply content",
+		"author": {
+			"_id": "...",
+			"username": "operating team",
+			...
+		}
 	}
 }
 ```
