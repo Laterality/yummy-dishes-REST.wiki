@@ -1,4 +1,4 @@
-`OrderModel`에 대해 설명하는 문서입니다.
+`CommentModel`에 대해 설명하는 문서입니다.
 
 * [정의](#정의)
 * [예제](#example)
