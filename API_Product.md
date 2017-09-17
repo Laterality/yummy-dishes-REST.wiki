@@ -8,6 +8,7 @@
 * [제품 갱신](#제품-갱신)
 * [제품 제거](#제품-제거)
 * [제품 검색](#제품-검색)
+* [리뷰 조회](#리뷰-조회)
 
 ---
 
@@ -489,6 +490,104 @@
 
   ```
   GET /product/search?keyword=나물&q=cnt_like,avg_rate,image
+  ```
+
+* **Notes:**
+
+<br/>
+
+  ## **리뷰 조회**
+----
+  리뷰 
+
+* **URL**
+
+  /{productId}/comments
+
+* **Method:**
+
+  `GET`
+  
+*  **URL Params**
+
+	**Required:**
+	<dl>
+	<dt>productId</dt>
+	<dd>string</dd>
+	<dd>제품의 "_id" 필드값</dd>
+	</dl>
+
+	**Optional:**
+	<dl>
+	<dt>q</dt>
+	<dd>string</dd>
+	<dd>반환받을 필드</dd>
+	<dd>["author", "product", "date_reg", "rate", "tastes", "content", "reply"]</dd>
+	</dl>
+
+* **Data Params**
+
+  None
+
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:** 
+	```
+	{ 
+		"result": "ok",
+		"comments": [
+			{
+				...
+			},
+			{
+				...
+			},
+			...
+		]
+	}
+	```
+
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	<dt>product</dt>
+	<dd><a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_CommentModel">CommentModel</a></dd>
+	<dd>요청이 성공한 경우 제품의 리뷰 배열</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:** 
+	```
+	{
+		"result": "fail",
+		"message": "not found"
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		"result": "error",
+		"message": "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  # _id필드값이 599297a54a03b51a11aa3d27인 제품의 리뷰에서 작성자와 평점을 반환
+  GET /product/599297a54a03b51a11aa3d27?q=author,rate
   ```
 
 * **Notes:**
