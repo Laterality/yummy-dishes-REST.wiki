@@ -18,6 +18,10 @@
 <dd>이미지 path</dd>
 <dd>호스트 baseurl과 static url을 join해서 사용</dd>
 
+<dt>date_reg</dt>
+<dd>Date</dd>
+<dd>이미지가 등록된 날짜</dd>
+
 </dl>
 
 <br/>
