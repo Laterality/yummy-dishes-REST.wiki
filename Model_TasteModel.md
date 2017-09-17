@@ -13,7 +13,7 @@
 <dd>string</dd>
 <dd>식별자</dd>
 
-<dt>text</dt>
+<dt>title</dt>
 <dd>string</dd>
 <dd>텍스트</dd>
 
