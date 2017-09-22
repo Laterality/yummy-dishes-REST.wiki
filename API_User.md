@@ -11,6 +11,9 @@
 * [중복 확인](#중복-확인)
 * [리뷰 조회](#리뷰-조회)
 * [쿠폰 조회](#쿠폰-조회)
+* [장바구니 추가](#장바구니-추가)
+* [수량 변경](#수량-변경)
+* [장바구니의 제품 제거](#장바구니의-제품-제거)
 
 ---
 
@@ -786,3 +789,284 @@
 * **Notes:**
 
    None
+
+<br/>
+
+## **장바구니 추가**
+----
+  사용자의 장바구니에 제품을 추가합니다.
+
+* **URL**
+
+  /user/{userId}/add-bucket
+
+* **Method:**
+
+  `POST`
+  
+*  **URL Params**
+
+   **REQUIRED:**
+   <dl>
+   <dt>userId</dt>
+   <dd>string</dd>
+   <dd>사용자의 "_id" 필드값</dd>
+   </dl>
+
+* **Data Params**
+
+  **Body**
+
+  <dl>
+  <dt>product</dt>
+  <dd>string</dd>
+  <dd>추가할 제품의 "_id" 필드값</dd>
+  <dt>quantity</dt>
+  <dd>integer</dd>
+  <dd>제품의 수량</dd>
+  </dl>
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:** 
+	```
+	{ 
+		"result": "ok"
+	}
+	```
+
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:**
+	```
+	{
+		"result": "fail",
+		"message": "not found(user)"
+	}
+	```
+	```
+	{
+		"result": "fail",
+		"message": "not found(product)"
+	}
+	```
+
+  * **Code:** 405 INVALID PARAMETERS <br/>
+    **Content:** 
+	```
+	{
+		"result": "fail",
+		"message": "invalid parameters"
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		"result": "error",
+		"message": "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  {
+	"productId": "...",
+	"quantity": 1,
+  }
+  ```
+
+* **Notes:**
+
+   none
+
+<br/>
+
+## **수량 변경**
+----
+  장바구니에 추가된 제품의 수량을 변경합니다.
+
+* **URL**
+
+  /user/{userId}/update-bucket
+
+* **Method:**
+
+  `PUT`
+  
+*  **URL Params**
+
+   **REQUIRED:**
+   <dl>
+   <dt>userId</dt>
+   <dd>string</dd>
+   <dd>사용자의 "_id" 필드값</dd>
+   </dl>
+
+* **Data Params**
+
+  **Body**
+
+  <dl>
+  <dt>product</dt>
+  <dd>string</dd>
+  <dd>변경할 제품의 "_id" 필드값</dd>
+  <dt>quantity</dt>
+  <dd>integer</dd>
+  <dd>변경될 수량</dd>
+  </dl>
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:** 
+	```
+	{ 
+		"result": "ok"
+	}
+	```
+
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:**
+	```
+	{
+		"result": "fail",
+		"message": "not found(user)"
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		"result": "error",
+		"message": "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  {
+	"product": "...",
+	"quantity": 3
+  }
+  ```
+
+* **Notes:**
+
+   * 장바구니에 product와 일치하는 제품이 없는 경우에는 200 응답을 반환하되, message에 "not updated: bucket has no matched product"가 전달됩니다.
+
+<br/>
+
+## **장바구니의 제품 제거**
+----
+  장바구니에 추가된 제품을 제거합니다.
+
+* **URL**
+
+  /user/{userId}/delete-from-bucket
+
+* **Method:**
+
+  `PUT`
+  
+*  **URL Params**
+
+   **REQUIRED:**
+   <dl>
+   <dt>userId</dt>
+   <dd>string</dd>
+   <dd>사용자의 "_id" 필드값</dd>
+   </dl>
+
+* **Data Params**
+
+  **Body**
+
+  <dl>
+  <dt>product</dt>
+  <dd>string</dd>
+  <dd>제거할 제품의 "_id" 필드값</dd>
+  </dl>
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:** 
+	```
+	{ 
+		"result": "ok"
+	}
+	```
+
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:**
+	```
+	{
+		"result": "fail",
+		"message": "not found(user)"
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		"result": "error",
+		"message": "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  {
+	"product": "..."
+  }
+  ```
+
+* **Notes:**
+
+   * 장바구니에 product와 일치하는 제품이 없는 경우에는 200 응답을 반환하되, message에 "not deleted: bucket has no matched product"가 전달됩니다.
