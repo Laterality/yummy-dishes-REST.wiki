@@ -21,18 +21,22 @@
 <dd>date</dd>
 <dd>수령 희망일자</dd>
 
+<dt>date_received</dt>
+<dd>date</dd>
+<dd>수령일자</dd>
+
 <dt>orderer</dt>
 <dd><a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_UserModel">UserModel</a></dd>
 <dd>주문자</dd>
 
 <dt>products</dt>
-<dd><a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_ProductModel">ProductModel</a></dd>
+<dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_OrderItemModel">OrderItemModel</a>&gt;</dd>
 <dd>주문한 제품</dd>
 
 <dt>state</dt>
 <dd>string</dd>
 <dd>주문 진행 상태</dd>
-<dd>["pending", "processing", "receiving", "received", "rejected"]</dd>
+<dd>["pending", "processing", "receiving", "received", "rejected", "cancelled]</dd>
 
 <dt>additional</dt>
 <dd>string</dd>
