@@ -15,7 +15,7 @@ static file path: /public
 * [Category](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Category)
 * [Comment](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Comment)
 * [Coupon](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Coupon)
-* Like
+* [Like](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Like)
 * Notice
 * [Order](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Order)
 * [Product](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Product)
