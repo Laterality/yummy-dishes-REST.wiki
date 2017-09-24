@@ -17,7 +17,7 @@ static file path: /public
 * [Coupon](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Coupon)
 * Like
 * Notice
-* Order
+* [Order](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Order)
 * [Product](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Product)
 * Sale Info & Time sale
 * [Taste](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Taste)
