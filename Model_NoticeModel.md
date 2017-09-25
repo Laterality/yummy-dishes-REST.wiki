@@ -17,9 +17,21 @@
 <dd>string</dd>
 <dd>공지사항 제목</dd>
 
+<dt>category</dt>
+<dd>string</dd>
+<dd>카테고리</dd>
+
+<dt>date_reg</dt>
+<dd>date</dd>
+<dd>등록일자</dd>
+
 <dt>content</dt>
 <dd>string</dd>
 <dd>공지사항 내용</dd>
+
+<dt>author</dt>
+<dd><a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_NoticeModel">UserModel</a><dd>
+<dd>작성자</dd>
 
 </dl>
 
@@ -30,6 +42,10 @@
 ```
 {
 	"_id": "59930dcbd5b72c3903bd405d",
-	"name": "짭짤"
+	"title": "Notice Title",
+	"caategory": "NOTICE",
+	"date_reg": "...",
+	"content": "notice content",
+	"author": "..."
 }
 ```
