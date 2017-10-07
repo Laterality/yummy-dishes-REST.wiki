@@ -1,6 +1,6 @@
 `UserModel`에 대해 설명하는 문서입니다.
 
-* 정의
+* [정의](#정의)
 * [예제](#example)
 
 <br/>
@@ -8,6 +8,10 @@
 ## 정의
 
 <dl>
+
+<dt>_id</dt>
+<dd>string</dd>
+<dd>식별자</dd>
 
 <dt>email</dt>
 <dd>string</dd>
@@ -107,6 +111,7 @@
 
 ```
 {
+	"_id": "59930dcbd5b72c3903bd405d",
 	"email": "foo@bar.com",
 	"is_admin": false,
 	"username": "JohnSmith",
@@ -124,56 +129,62 @@
 		"accepted": true,
 		"date_accepted": "2017-08-15T06:41:41.448Z"
 	}
-	bucket: [
+	"bucket": [
 		{
-			name: "Product1",
-			price: 3000,
-			...
-		},
-		{
-			name: "Product2",
-			price: 5000,
-			...
-		},
-		...
-	],
-	tastes: [
-		{
-			text: "짭짤"
-		},
-		...
-	],
-	likes: [
-		{
-			name: "Product1",
-			price: 3000,
-			...
-		},
-		{
-			name: "Product2",
-			price: 5000,
-			...
-		},
-		...
-	],
-	comments: [
-		{
-			product: {
-				name: "Product1",
+			"product": {
+				"name": "Product1",
+				"price": 3000,
 				...
 			},
-			date_reg: "2017-08-15T06:41:41.448Z",
-			rate: 4,
-			tastes: [
+			"quantity": 2
+		},
+		{
+			"product": {
+				"name": "Product2",
+				"price": 5000,
+				...
+			}
+			"quantity": 1
+		},
+		...
+	],
+	"tastes": [
+		{
+			"text": "짭짤"
+		},
+		...
+	],
+	"likes": [
+		{
+			"name": "Product1",
+			"price": 3000,
+			...
+		},
+		{
+			"name": "Product2",
+			"price": 5000,
+			...
+		},
+		...
+	],
+	"comments": [
+		{
+			"product": {
+				"name": "Product1",
+				...
+			},
+			"date_reg": "2017-08-15T06:41:41.448Z",
+			"rate": 4,
+			"tastes": [
 				{
-					text: "짭짤",
+					"text": "짭짤",
 				},
 			],
-			content: {
-				text: "lorem ipsum dolor sit amet",
-				images: [
+			"content": {
+				"text": "lorem ipsum dolor sit amet",
+				"images": [
 					{
-						path: "..."
+						"path": "..."
 					},
 					...
 				]
@@ -181,7 +192,7 @@
 		},
 		...
 	],
-	cnt_reviewable: 2,
-	cnt_stamp: 6
+	"cnt_reviewable": 2,
+	"cnt_stamp": 6
 }
 ```
