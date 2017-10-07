@@ -21,7 +21,7 @@ static file path: /public
 * [Product](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Product)
 * Sale Info & Time sale
 * [Taste](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Taste)
-* [User](https://github.com/Laterality/yummy-dishes-REST/wiki/User_API)
+* [User](https://github.com/Laterality/yummy-dishes-REST/wiki/API_User)
 
 
 ## Data Model
