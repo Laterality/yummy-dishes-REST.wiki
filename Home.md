@@ -4,8 +4,6 @@
 
 latest version: 1.0
 
-base url: http://trailblazer.latera.kr/yd
-
 api path: /api/v1
 
 static file path: /public
