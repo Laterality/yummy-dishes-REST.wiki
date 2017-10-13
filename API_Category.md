@@ -172,7 +172,7 @@
 
 * **URL**
 
-  /{categoryId}/products
+  /category/{categoryId}/products
 
 * **Method:**
 
@@ -284,7 +284,7 @@
 
 * **URL**
 
-  /{categoryId}/update
+  /category/{categoryId}/update
 
 * **Method:**
 
@@ -380,7 +380,7 @@
 
 * **URL**
 
-  /{categoryId}/delete
+  /category/{categoryId}/delete
 
 * **Method:**
 
