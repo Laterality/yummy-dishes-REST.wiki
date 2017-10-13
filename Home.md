@@ -6,8 +6,7 @@ latest version: 1.0
 
 api path: /api/v1
 
-static file path: /public
-
+static file path: /
 ## API
 
 * [Category](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Category)
