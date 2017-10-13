@@ -13,7 +13,7 @@ static file path: /
 * [Comment](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Comment)
 * [Coupon](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Coupon)
 * [Like](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Like)
-* Notice
+* [Notice](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Notice)
 * [Order](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Order)
 * [Product](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Product)
 * Sale Info & Time sale
