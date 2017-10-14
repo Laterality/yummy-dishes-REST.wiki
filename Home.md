@@ -16,7 +16,7 @@ static file path: /
 * [Notice](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Notice)
 * [Order](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Order)
 * [Product](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Product)
-* Sale Info & Time sale
+* [Sale Info & Time sale](https://github.com/Laterality/yummy-dishes-REST/wiki/API_SaleInfo)
 * [Taste](https://github.com/Laterality/yummy-dishes-REST/wiki/API_Taste)
 * [User](https://github.com/Laterality/yummy-dishes-REST/wiki/API_User)
 
