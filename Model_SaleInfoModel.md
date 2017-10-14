@@ -29,6 +29,10 @@
 <dd>boolean</dd>
 <dd>타임세일 시작 여부</dd>
 
+<dt>date_started</dt>
+<dd>Date</dd>
+<dd>타임세일 시작 날짜</dd>
+
 <dt>ratio</dt>
 <dd>integer</dd>
 <dd>세일 할인율</dd>
