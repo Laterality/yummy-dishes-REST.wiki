@@ -390,6 +390,9 @@
   <dt>device_id</dt>
   <dd>string</dd>
   <dd>새로운 device registration id</dd>
+  <dt>tastes</dt>
+  <dd>Array&lt;string&gt;</dd>
+  <dd>사용자 입맛</dd>
   <dt>cnt_stamp</dt>
   <dd>integer</dd>
   <dd>새로운 스탬프 개수</dd>
