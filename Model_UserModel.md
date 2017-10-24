@@ -76,23 +76,27 @@
 </dd>
 
 <dt>bucket</dt>
-<dd>Array&lt;ProductModel&gt;</dd>
+<dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_ProductModel">ProductModel</a>&gt;</dd>
 <dd>장바구니</dd>
 
 <dt>tastes</dt>
-<dd>Array&lt;TasteModel&gt;</dd>
+<dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_TasteModel">TasteModel</a>&gt;</dd>
 <dd>초기 설문 시 선택한 기호</dd>
 
 <dt>likes</dt>
-<dd>Array&lt;ProductModel&gt;</dd>
+<dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_ProductModel">ProductModel</a>&gt;</dd>
 <dd>선호하는 제품 목록</dd>
 
+<dt>classes_prefer</dt>
+<dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_ProductClassModel">ProductClassModel</a>&gt;</dd>
+<dd>선호하는 제품 분류 목록</dd>
+
 <dt>comments</dt>
-<dd>Array&lt;CommentModel&gt;</dd>
+<dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_CommentModel">CommentModel</a>&gt;</dd>
 <dd>작성한 코멘트 목록</dd>
 
 <dt>coupons</dt>
-<dd>Array&lt;CouponModel&gt;</dd>
+<dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_CouponModel">CouponModel</a>&gt;</dd>
 <dd>소유한 쿠폰 목록</dd>
 
 <dt>cnt_reviewable</dt>
