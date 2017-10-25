@@ -889,7 +889,7 @@
 
   ```
   {
-	"productId": "...",
+	"product": "...",
 	"quantity": 1,
   }
   ```
