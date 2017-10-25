@@ -1,675 +1,1075 @@
-import * as bcrypt from "bcrypt-nodejs";
-import * as express from "express";
-import * as mongoose from "mongoose";
 
-import * as model from "../../../db/model";
-import * as auth from "../../../lib/auth";
-import * as resHandler from "../../../lib/response-handler";
+---
 
-export const router = express.Router();
+**Index**
 
-// use native promise
-(mongoose as any).Promise = global.Promise;
+* [사용자 생성](#사용자-생성)
+* [사용자 로그인](#사용자-로그인)
+* [사용자 조회](#사용자-조회)
+* [사용자 갱신](#사용자-갱신)
+* [사용자 제거](#사용자-제거)
+* [중복 확인](#중복-확인)
+* [리뷰 조회](#리뷰-조회)
+* [쿠폰 조회](#쿠폰-조회)
+* [장바구니 추가](#장바구니-추가)
+* [수량 변경](#수량-변경)
+* [장바구니의 제품 제거](#장바구니의-제품-제거)
 
-/**
- * User creation API
- * 
- * Path: /register
- * Method: POST
- * 
- * Request
- * @body email string required, email
- * @body password string required, raw string of password
- * @body username string required, username
- * @body login_type string required, login type ["native", "google"]
- * @body access_token string optional access token if use other platforms
- * @body phone_number string required, phone number without hyphens
- * @body age number required, ages of user
- * @body device_id string required, device id for push message
- * 
- * Response
- * @code 201 request succeed
- * @code 405 invalid parameters
- * @code 409 email or username duplicates
- * @code 500 internal server error
- * 
- * @body result string required result of request ["ok", "fail", "error"]
- * @body message string optional reason of failure if error
- * @body user User optional registered user information if request succeed, or undefined
- */
-export async function createUser(req: express.Request) {
-	const email = (req as any).body["email"];
-	const password = (req as any).body["password"];
-	const username = (req as any).body["username"];
-	const loginType = (req as any).body["login_type"];
-	const accessToken = (req as any).body["access_token"];
-	const phoneNumber = (req as any).body["phone_number"];
-	const age = Number((req as any).body["age"]);
-	const deviceId = (req as any).body["device_id"];
+---
 
-	// console.log("[api] register user", (req as any).body);
+## **사용자 생성**
+----
+  사용자를 생성하는 API입니다.
 
-	// check if all values has been input
-	// if (typeof email === "string" &&
-	// 	typeof password === "string" &&
-	// 	typeof username === "string" &&
-	// 	typeof loginType === "string" &&
-	// 	typeof phoneNumber === "string" &&
-	// 	typeof age === "number" &&
-	// 	typeof deviceId === "string") {
-		
-	const regexNumber = new RegExp("[0-9]+$");
-	if (!regexNumber.test(phoneNumber)){
-		// if phone number has non-number character
-		return new resHandler.ApiResponse(
-			resHandler.ApiResponse.CODE_INVALID_PARAMETERS,
-			resHandler.ApiResponse.RESULT_FAIL,
-			"invalid parameters");
+* **URL**
+
+  /user/register
+
+* **Method:**
+
+  `POST`
+  
+*  **URL Params**
+
+   none
+
+* **Data Params**
+
+  **Body**
+
+  <dl>
+  <dt>email</dt>
+  <dd>string</dd>
+  <dd>사용자 이메일 (<strong>유효성 검사 필요</strong>)</dd>
+  <dt>password</dt>
+  <dd>string</dd>
+  <dd>암호화되지 않은(raw) 사용자 패스워드 (<strong>유효성 검사 필요</strong>)</dd>
+  <dt>username</dt>
+  <dd>string</dd>
+  <dd>사용자 유저네임(<strong>유효성 검사 필요</strong>)</dd>
+  <dt>login_type</dt>
+  <dd>string</dd>
+  <dd>로그인 형태 ["native", "google"]</dd>
+  <dt>access_token</dt>
+  <dd>string<dd>
+  <dd>외부 플랫폼에 의한 가입인 경우, 액세스 토큰</dd>
+  <dt>phone_number</dt>
+  <dd>string</dd>
+  <dd>사용자 휴대폰 번호 (하이픈('-') 제외, <strong>유효성 검사 필요</strong>)
+  <dt>age</dt>
+  <dd>integer</dd>
+  <dd>사용자 연령대</dd>
+  <dt>device_id</dt>
+  <dd>string</dd>
+  <dd>푸시알림을 위한 device registration id</dd>
+  </dl>
+
+* **Success Response:**
+
+  * **Code:** 201 <br />
+    **Content:** 
+	```
+	{ 
+		"result": "ok",
+		"user": UserModel
 	}
+	```
 
-	const duplRes = await model.UserModel.findOne({
-		$or: [
-			{email},
-			{username},
-		],
-	}).exec();
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	<dt>user</dt>
+	<dd><a href="https://github.com/Laterality/yummy-dishes-REST/wiki/UserModel">UserModel</a></dd>
+	<dd>요청이 성공한 경우 생성된 사용자에 대한 정보</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 405 INVALID PARAMETERS <br/>
+    **Content:** 
+	```
+	{
+		"result": "fail",
+		"message": "invalid parameters"
+	}
+	```
+
+  OR
+
+  * **Code:** 409 DUPLICATES <br/>
+    **Content:** 
+	```
+	{
+		"result": "fail",
+		"message": "email or username duplicates"
+	}
+	```
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		"result": "error",
+		"message": "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  {
+	"email": "foo@bar.com",
+	"username": "JohnSmith",
+	"password": "p@ssW0rd",
+	"login_type": "native",
+	"phone_number": "01012345678",
+	"age": 20,
+	"device_id": "bk3RNwTe3H0:CI2k_HHwgIpoDKCIZvvDMExUdFQ3P1..."
+  }
+  ```
+
+* **Notes:**
+
+  * 구글 등 타 플랫폼 계정을 이용하는 경우 본 API 호출 전에 login API를 먼저 호출해서 게정 생성 가능 여부를 확인해야 합니다.
+  * `email`, `password`, `username` 등에 대해 API 호출 전에 반드시 유효성 검사가 이루어져야 합니다. 
+  * 푸시알림과 개인정보 이용 동의는 생성시 기본값을 '동의함'으로 생성하므로, 필요한 경우 갱신 API를 호출해야 합니다.
+
+<br/>
+
+## **사용자 로그인**
+----
+  사용자 로그인 API입니다.
+
+* **URL**
+
+  /user/login
+
+* **Method:**
+
+  `POST`
+  
+*  **URL Params**
+
+   none
+
+* **Data Params**
+
+  **Body**
+
+  <dl>
+  <dt>email</dt>
+  <dd>string</dd>
+  <dd>사용자 이메일 (<strong>유효성 검사 필요</strong>)</dd>
+  <dt>password</dt>
+  <dd>string</dd>
+  <dd>암호화되지 않은(raw) 사용자 패스워드 (<strong>유효성 검사 필요</strong>)</dd>
+  <dt>login_type</dt>
+  <dd>string</dd>
+  <dd>로그인 형태 ["native", "google"]</dd>
+  </dl>
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:**
+	```
+	{
+		"result": "ok",
+		"message": "redirect to sign up"
+	}
+	```
 	
-	console.log("duplRes: ", duplRes);
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	<dt>user</dt>
+	<dd><a href="https://github.com/Laterality/yummy-dishes-REST/wiki/UserModel">UserModel</a></dd>
+	<dd>로그인에 성공한 경우 사용자 정보</dd>
+	</dl>
+
+  OR
+
+  * **Code:** 201 <br/>
+    **Content:** 
+	```
+	{ 
+		"result": "ok",
+		"user": {
+			...
+		}
+	}
+	```
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:** 
+	```
+	{
+		result: "fail",
+		message: "email or password incorrect"
+	}
+	```
+
+  OR
+
+  * **Code:** 405 INVALID PARAMETERS <br/>
+    **Content:** 
+	```
+	{
+		"result": "fail",
+		"message": "invalid parameters"
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		result: "error",
+		message: "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  {
+	"email": "foo@bar.com",
+	"password": "p@ssW0rd",
+	"login_type": "native",
+  }
+  ```
+
+* **Notes:**
+
+  * 외부계정 회원의 경우 회원가입 전에 본 API를 호출해서 회원가입 여부를 확인해주세요.
+  * `login_type`이 `native`가 아닌 경우 status code가 200이면 외부계정 사용자의 회원가입이 필요한 경우이므로 클라이언트에서 이를 처리해야 합니다.
+  * `email`, `password` 등에 대해 API 호출 전에 반드시 유효성 검사가 이루어져야 합니다. 
+  * 푸시알림과 개인정보 이용 동의는 생성시 기본값을 '동의함'으로 생성하므로, 필요한 경우 갱신 API를 호출해야 합니다.
+
+<br/>
+
+## **사용자 조회**
+----
+  사용자 정보 조회 API입니다.
+
+* **URL**
+
+  /user/{userId}
+
+* **Method:**
+
+  `GET`
+  
+*  **URL Params**
+
+   **Required:**
+
+   <dl>
+   <dt>userId</dt>
+   <dd>string</dd>
+   <dd>사용자의 "_id" 필드 값</dd>
+   </dl>
+
+   **Optional:**
+
+   <dl>
+   <dt>q</dt>
+   <dd>string</dd>
+   <dd>요청하는 사용자 정보(,로 분리)</dd>
+   <dd>["login_type", "phone_number", "date_reg", "age", "accept_push", "accept_privacy", "bucket", "tastes", "likes", "comments", "coupons", "cnt_reviewable", "cnt_stamp", "classes_prefer"]</dd>
+   </dl>
+
+* **Data Params**
+
+  None
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:**
+	```
+	{
+		"result": "ok",
+		"User": {
+			...
+		}
+	}
+	```
 	
-	if (duplRes) {
-		return new resHandler.ApiResponse(
-			resHandler.ApiResponse.CODE_CONFLICT,
-			resHandler.ApiResponse.RESULT_FAIL,
-			"email or username duplicates");
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	<dt>user</dt>
+	<dd><a href="https://github.com/Laterality/yummy-dishes-REST/wiki/UserModel">UserModel</a></dd>
+	<dd>요청에 성공한 경우 사용자 정보</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:** 
+	```
+	{
+		result: "fail",
+		message: "not found"
 	}
+	```
 
-	const nativeLogin = loginType === "native";
+  OR
 
-	// encrypt password
-	const authInfo = nativeLogin ? await auth.encryption(password) :
-	["", ""];
-
-	const newUser = new model.UserModel({
-		email,
-		is_admin: false,
-		password: nativeLogin ? authInfo[0] : "",
-		salt: nativeLogin ? authInfo[1] : "",
-		username,
-		login_type: loginType,
-		access_token: nativeLogin ? "" : accessToken,
-		phone_number: phoneNumber,
-		date_reg: Date.now(),
-		age,
-		device_id: deviceId,
-	});
-		
-	try{
-		const execUser = await newUser.save();
-		console.log("[mongodb] new User saved");
-
-		return new resHandler.ApiResponse(
-			resHandler.ApiResponse.CODE_CREATED,
-			resHandler.ApiResponse.RESULT_OK,
-			"",
-			{
-				name: "user",
-				obj: {
-					_id: (execUser as any)["_id"],
-					email: (execUser as any)["eamil"],
-					username: (execUser as any)["username"],
-					login_type: (execUser as any)["login_type"],
-					phone_number: (execUser as any)["phone_number"],
-				},
-			});
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		result: "error",
+		message: "server fault"
 	}
-	catch (err){
-		console.log("[mongodb] user saving error", err);
-		return new resHandler.ApiResponse(
-			resHandler.ApiResponse.CODE_SERVER_FAULT,
-			resHandler.ApiResponse.RESULT_ERROR,
-			"server fault");
+	```
+
+* **Sample Call:**
+
+  ```
+  Path: GET /user/599297a54a03b51a11aa3d27?q=likes,comments,coupons
+  ```
+
+* **Notes:**
+
+  * 쿼리문자열은 대소문자 구분합니다. 소문자로만 입력해주세요.
+  * 쿼리문자열에 공백 들어가지 않음에 유의하세요.
+
+<br/>
+
+## **사용자 갱신**
+----
+  사용자 정보 갱신 API입니다.
+
+* **URL**
+
+  /user/{userId}/update
+
+* **Method:**
+
+  `PUT`
+  
+*  **URL Params**
+
+   **Required:**
+
+   <dl>
+   <dt>userId</dt>
+   <dd>string</dd>
+   <dd>사용자의 "_id" 필드 값</dd>
+   </dl>
+
+* **Data Params**
+
+  <dl>
+  <dt>email</dt>
+  <dd>string</dd>
+  <dd>새로운 이메일</dd>
+  <dt>username</dt>
+  <dd>string</dd>
+  <dd>새로운 사용자명</dd>
+  <dt>device_id</dt>
+  <dd>string</dd>
+  <dd>새로운 device registration id</dd>
+  <dt>tastes</dt>
+  <dd>Array&lt;string&gt;</dd>
+  <dd>사용자 입맛</dd>
+  <dt>cnt_stamp</dt>
+  <dd>integer</dd>
+  <dd>새로운 스탬프 개수</dd>
+  </dl>
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:**
+	```
+	{
+		"result": "ok",
 	}
-	// }
-	// else {
-	// 	console.log("[api] invalid parameters", `
-	// 	typeof email: ${typeof email},\n
-	// 	typeof password: ${typeof password},\n
-	// 	typeof username: ${typeof username},\n
-	// 	typeof login_type: ${typeof loginType},\n
-	// 	typeof phone_number: ${typeof phoneNumber},\n
-	// 	typeof age: ${typeof age}
-	// 	typeof device_id: ${typeof deviceId}`);
-	// 	return new resHandler.ApiResponse(
-	// 		resHandler.ApiResponse.CODE_INVALID_PARAMETERS,
-	// 		resHandler.ApiResponse.RESULT_FAIL,
-	// 		"invalid parameters");
-	// }
-}
-
-/**
- * User login API
- * 
- * If user sign up with google, use this API
- * 
- * Path: /login
- * Method: POST
- * 
- * Request
- * @body email string required user email
- * @body password string required raw string of user password
- * @body access_token string optional access token if use other platform
- * @body login_type string required login type of user ["native", "google"]
- * 
- * Response
- * @code 200 ok, but not created
- * @code 201 created
- * @code 405 invalid parameters
- * @code 404 email or password incorrect
- * @code 500 server fault
- * 
- * @body result string required result of request ["ok", "fail", "error"]
- * @body message string optional message about result
- * @body user User optional user information if login succeed
- */
-export async function loginUser(req: express.Request) {
-	const email			= (req as any).body["email"];
-	const rawPassword	= (req as any).body["password"];
-	const accessToken	= (req as any).body["access_token"];
-	const loginType		= (req as any).body["login_type"];
-	const nativeLogin	= loginType === "native";
-
-	if (typeof email === "string" &&
-		typeof rawPassword === "string" &&
-		typeof loginType === "string") {
-		try {
-			const user = await model.UserModel.findOne({email}).exec();
-
-			if (!user && loginType === "google") {
-				// use login with google but account for service not exists
-				// respond to user sign up
-				return new resHandler.ApiResponse(
-					resHandler.ApiResponse.CODE_OK,
-					resHandler.ApiResponse.RESULT_OK,
-					"redirect to sign up");
-			}
-			else if (!user) {
-				console.log("user not found, email: " + email);
-
-				return new resHandler.ApiResponse(
-					resHandler.ApiResponse.CODE_NOT_FOUND,
-					resHandler.ApiResponse.RESULT_FAIL,
-					"email or password incorrect");
-			}
-
-			if ((nativeLogin && bcrypt.compareSync(rawPassword, (user as any)["password"])) ||
-			(user as any)["login_type"] === loginType && (user as any)["access_token"] === accessToken) {
-				// login success
-				const auser = user as any;
-				return new resHandler.ApiResponse(
-					resHandler.ApiResponse.CODE_CREATED,
-					resHandler.ApiResponse.RESULT_OK,
-					"",
-					{
-						name: "user",
-						obj: {
-							_id: auser["_id"],
-							email: auser["email"],
-							username: auser["username"],
-							login_type: auser["login_type"],
-							accept_push: auser["accept_push"],
-							bucket: auser["bucket"],
-							tastes: auser["tastes"],
-						},
-					});
-			}
-			else {
-				// login fail (password incorrect)
-				return new resHandler.ApiResponse(
-					resHandler.ApiResponse.CODE_NOT_FOUND,
-					resHandler.ApiResponse.RESULT_FAIL,
-					"email or password incorrect");
-			}
-		}
-		catch (err) {
-			console.log("[api] user login error", err);
-
-			return new resHandler.ApiResponse(
-				resHandler.ApiResponse.CODE_SERVER_FAULT,
-				resHandler.ApiResponse.RESULT_ERROR,
-				"server fault");
-		}
-	}
-	else {
-		return new resHandler.ApiResponse(
-			resHandler.ApiResponse.CODE_INVALID_PARAMETERS,
-			resHandler.ApiResponse.RESULT_ERROR,
-			"invalid parameters");
-	}
-}
-
-/**
- * User retrieval API
- * 
- * Path: /{userId}
- * Method: GET
- * 
- * Request
- * @param id string required "_id" field of user
- * @query q string optional keys to query separte by comma "email", "username" is default
- * ["login_type", "phone_number", "date_reg", "age",
- * "accept_push", "accept_privacy", "bucket", "tastes", "likes", "comments", 
- * "coupons", "cnt_reviewable", "cnt_stamp", "classes_prefer"]
- * 
- * Response
- * @code 200 request succeed
- * @code 404 user not found
- * @code 500 internal server error
- * 
- * @body result string required result of request ["ok", "fail", "error"]
- * @body message string optional message about result if fail or error
- * @body user User optional information of retrived user if succeed
- * 
- */
-export async function retrieveUser(req: express.Request, userId: string) {
-	const id	= userId; // (req as any).params["id"];
-	// console.log("[api] retrieve user, _id: " + id);
-	const q		= (req as any).query["q"];
-
-	const queries: string[] = q ? q.split(",") : [];
-	const objProjection: any = {
-		_id: true,
-		email: true,
-		username: true,
-		login_type: queries.indexOf("login_type") > -1,
-		phone_number: queries.indexOf("phone_number") > -1,
-		date_reg: queries.indexOf("date_reg") > -1,
-		age: queries.indexOf("age") > -1,
-		accept_push: queries.indexOf("accept_push") > -1,
-		accept_privacy: queries.indexOf("accept_privacy") > -1,
-		cnt_reviewable: queries.indexOf("cnt_reviewable") > -1,
-		cnt_stamp: queries.indexOf("cnt_stamp") > -1,
-		classes_prefer: queries.indexOf("classes_prefer") > -1,
-		likes: queries.indexOf("likes") > -1,
-		comments: queries.indexOf("comments") > -1,
-		coupons: queries.indexOf("coupons") > -1,
-		bucket: queries.indexOf("bucket") > -1,
-		tastes: queries.indexOf("tastes") > -1,
-	};
-
-	for (const i in objProjection) {
-		if (!objProjection[i]) {
-			delete objProjection[i];
-		}
-	}
+	```
 	
-	let query = model.UserModel.findById(id);
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:** 
+	```
+	{
+		result: "fail",
+		message: "user not found"
+	}
+	```
+
+  OR
+
+  * **Code:** 409 USERNAME DUPLICATES <br/>
+    **Content:**
+	```
+	{
+		result: "fail",
+		message: "username duplicates",
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		result: "error",
+		message: "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  Path: PUT /user/599297a54a03b51a11aa3d27
+
+  {
+	  "cnt_stamp": 2,
+  }
+  ```
+
+* **Notes:**
+
+  * Request Body의 각 값은 변경하는 값만 선택하여 입력하면 됩니다.
+
+## **사용자 제거**
+----
+  사용자를 제거하는 API입니다.
+
+* **URL**
+
+  /user/{userId}/delete
+
+* **Method:**
+
+  `GET`
+  
+*  **URL Params**
+
+   **Required:**
+
+   <dl>
+   <dt>userId</dt>
+   <dd>string</dd>
+   <dd>제거할 사용자의 "_id" 필드값</dd>
+   </dl>
+
+* **Data Params**
+
+  None
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:**
+	```
+	{
+		"result": "ok"
+	}
+	```
 	
-	// if query exists, handle it
-	if (queries.length !== 0){
-		if (objProjection["likes"]) { query = query.populate("likes", "name rate_avg cnt_like"); }
-		if (objProjection["comments"]) {
-			query = query.populate("comments", "content rate")
-			.populate("comments product", "name")
-			.populate("comments tastes", "text");
-		}
-		if (objProjection["coupons"]) { query = query.populate("coupons"); }
-		if (objProjection["bucket"]) { query = query.populate("bucket.product"); }
-		if (objProjection["tastes"]) { query = query.populate("tastes"); }
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	</dl>
+
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:**
+	```
+	{
+		result: "fail",
+		message: "not found",
 	}
+	```
 
-	try{
-		const result = await query.exec();
-		if (result) {
-			// if user found
-			console.log("[mongodb] user retrieved, _id: " + id);
-			const user = result as any;
+  OR
 
-			// default result
-			// const queryResult: any = {
-			// 	_id: user["_id"],
-			// 	email: user["email"],
-			// 	username: user["username"],
-			// };
-
-			// optional results
-			// if (objProjection["login_type"]) {
-			// 	queryResult["login_type"] = user["login_type"];
-			// }
-			// if (objProjection["phone_number"]) {
-			// 	queryResult["phone_number"] = user["phone_number"];
-			// }
-			// if (objProjection["date_reg"]) {
-			// 	queryResult["date_reg"] = user["date_reg"];
-			// }
-			// if (objProjection["age"]) {
-			// 	queryResult["age"] = user["age"];
-			// }
-			// if (objProjection["accept_push"]) {
-			// 	queryResult["accept_push"] = user["accept_push"];
-			// }
-			// if (objProjection["accept_privacy"]) {
-			// 	queryResult["accept_privacy"] = user["accept_privacy"];
-			// }
-			// if (objProjection["cnt_reviewable"]) {
-			// 	queryResult["cnt_reviewable"] = user["cnt_reviewable"];
-			// }
-			// if (objProjection["cnt_stamp"]) {
-			// 	queryResult["cnt_stamp"] = user["cnt_stamp"];
-			// }
-
-			// // populated things
-			// if (objProjection["likes"]) {
-			// 	queryResult["likes"] = user["likes"];
-			// }
-			// if (objProjection["comments"]) {
-			// 	queryResult["comments"] = user["comments"];
-			// }
-			// if (objProjection["coupons"]) {
-			// 	queryResult["coupons"] = user["coupons"];
-			// }
-			// if (objProjection["bucket"]) {
-			// 	queryResult["bucket"] = user["bucket"];
-			// }
-			// if (queries.indexOf("tastes") > -1) {
-			// 	queryResult["tastes"] = user["tastes"];
-			// }
-
-			return new resHandler.ApiResponse(
-				resHandler.ApiResponse.CODE_OK,
-				resHandler.ApiResponse.RESULT_OK,
-				"",
-				{
-					name: "user",
-					obj: result,// queryResult,
-				});
-		}
-		else{
-			// if not found
-			console.log("[mongodb] user not found, _id: " + id);
-
-			return new resHandler.ApiResponse(
-				resHandler.ApiResponse.CODE_NOT_FOUND,
-				resHandler.ApiResponse.RESULT_FAIL,
-				"not found");
-		}
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		result: "error",
+		message: "server fault"
 	}
-	catch (err){
-		console.log("[mongodb] user retrival error", err);
+	```
 
-		return new resHandler.ApiResponse(
-			resHandler.ApiResponse.CODE_SERVER_FAULT,
-			resHandler.ApiResponse.RESULT_ERROR,
-			"server fault");
+* **Sample Call:**
+
+  ```
+  Path: GET /user/is/duplicates?where=username&value=Lauren
+  ```
+
+* **Notes:**
+
+  * 쿼리문자열 둘 다 필수사항입니다.
+
+
+<br/>
+
+## **중복 확인**
+----
+  이메일과 유저네임 중복여부를 확인하는 API입니다.
+
+* **URL**
+
+  /user/is/duplicates
+
+* **Method:**
+
+  `GET`
+  
+*  **URL Params**
+
+   **Required:**
+
+   <dl>
+   <dt>where</dt>
+   <dd>string</dd>
+   <dd>중복여부를 확인할 필드명</dd>
+   <dd>["email", "username"]</dd>
+   <dt>value</dt>
+   <dd>string</dd>
+   <dd>대조할 값</dd>
+   </dl>
+
+* **Data Params**
+
+  None
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:**
+	```
+	{
+		"result": "ok",
+		"message": "duplicates"
 	}
-}
-
-/**
- * User information update API
- * 
- * Path: /{userId}/update
- * Method: PUT
- * 
- * Request
- * @param id string "_id" filed of user
- * 
- * @body email string optional email to update
- * @body username string optional username to update
- * @body device_id string optional device id to update
- * @body cnt_stamp number optional count of stamp
- * @body tastes string[] user's tastes
- * @body classes_prefer string[] product classes user prefers
- * 
- * Response
- * @code 200 updated successfully
- * @code 404 user not found
- * @code 409 username duplicated
- * @code 500 internal server error
- * 
- * @body result string required result of request ["ok", "fail", "error"]
- * @body message string optional message about result if fail or error
- */
-export async function updateUser(req: express.Request, userId: string) {
-	const id			= userId; // (req as any).params["id"];
-	const dirtyEmail	= (req as any).body["email"];
-	const username		= (req as any).body["username"];
-	const deviceId		= (req as any).body["device_id"];
-	const cntStamp		= (req as any).body["cnt_stamp"];
-	const acceptPush	= (req as any).body["accept_push"];
-	const tastes		= (req as any).body["tastes"];
-	const prefCls		= (req as any).body["classes_prefer"];
-
-	const email = dirtyEmail ? (dirtyEmail as string).toLowerCase() : undefined;
+	```
 	
-	try{
-		// check if user exists
-		const userExist = await model.UserModel.findById(id).exec();
-		if (!userExist) {
-			// if user not found
-			console.log("[mongodb] user not found, _id: " + id);
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지, 요청이 성공한 경우 중복 여부["duplicates", "not duplicates""]</dd>
+	</dl>
 
-			return new resHandler.ApiResponse(
-				resHandler.ApiResponse.CODE_NOT_FOUND,
-				resHandler.ApiResponse.RESULT_FAIL,
-				"user not found");
-		}
+* **Error Response:**
 
-		// check if email duplicates
-		if (email) {
-			if (await model.UserModel.findOne({email}).exec()) {
-				// email duplicates
-				return new resHandler.ApiResponse(
-					resHandler.ApiResponse.CODE_CONFLICT,
-					resHandler.ApiResponse.RESULT_FAIL,
-					"email duplicates");
-			}
-		}
-
-		// check if username duplicates
-		if (username) {
-			if (await model.UserModel.findOne({username}).exec()) {
-				// username duplicates
-				return new resHandler.ApiResponse(
-					resHandler.ApiResponse.CODE_CONFLICT,
-					resHandler.ApiResponse.RESULT_FAIL,
-					"username duplicates");
-			}
-		}
-
-		const update: any = {};
-		if (email && email.length >= 0) { update["email"] = email; }
-		if (username && username.length >= 0) { update["username"] = username; }
-		if (deviceId && deviceId.length >= 0) { update["deviceid"] = deviceId; }
-		if (Array.isArray(tastes) && tastes.length >= 0) { update["tastes"] = tastes; }
-		if (Array.isArray(prefCls) && prefCls.length >= 0) { update["classes_prefer"] = prefCls;}
-		if (cntStamp) { update["cnt_stamp"] = cntStamp; }
-		if (acceptPush) {
-			update["accept_push"]["accepted"] = acceptPush["accepted"]; 
-			if (acceptPush["accepted"]) {
-				update["accept_push"]["date_accepted"] = Date.now();
-			}
-		}
-
-		const result = await userExist.update(update).exec();
-
-		// console.log("[mongodb] update result", result);
-
-		// console.log("[mongodb] username updated, username: " + username);
-
-		return new resHandler.ApiResponse(
-			resHandler.ApiResponse.CODE_OK,
-			resHandler.ApiResponse.RESULT_OK);
+  * **Code:** 405 INVALID PARAMETERS <br/>
+    **Content:**
+	```
+	{
+		result: "fail",
+		message: "invalid parameters",
 	}
-	catch (err) {
-		console.log("[mongodb] retrieve user by username error", err);
+	```
 
-		return new resHandler.ApiResponse(
-			resHandler.ApiResponse.CODE_SERVER_FAULT,
-			resHandler.ApiResponse.RESULT_ERROR,
-			"server fault");
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		result: "error",
+		message: "server fault"
 	}
+	```
 
-}
+* **Sample Call:**
 
-/**
- * Duplication check API
- * 
- * Path: /is/duplicates
- * Method: GET
- * 
- * Request
- * @query where string required field check duplication ["email", "username"]
- * @query value string required value to check duplication
- * 
- * Response
- * @code 200 ok
- * @code 405 invalid parameters
- * @body result string required result of request ["ok", "fail", "error"]
- * @body message string required result of check if request succeed ["duplicates", "not duplicates"], 
- * or message about result if not
- */
-export async function duplicateCheck(req: express.Request) {
-	const where = (req as any).query["where"];
-	const value = (req as any).query["value"];
+  ```
+  Path: GET /user/is/duplicates?where=username&value=Lauren
+  ```
 
-	if (typeof where === "string" &&
-		typeof value === "string") {
-			try {
+* **Notes:**
 
-				if (where === "email") {
-					// check email duplication
-					const result = await model.UserModel.findOne({email: value}).exec();
-					if (!result) {
-						// if not duplicates
-						return new resHandler.ApiResponse(
-							resHandler.ApiResponse.CODE_OK,
-							resHandler.ApiResponse.RESULT_OK,
-							"not duplicates");
-					}
-					else {
-						return new resHandler.ApiResponse(
-							resHandler.ApiResponse.CODE_OK,
-							resHandler.ApiResponse.RESULT_OK,
-							"duplicates");
-					}
-				}
-				else if (where === "username") {
-					// check username duplication
-					const result = await model.UserModel.findOne({username: value}).exec();
-					if (!result) {
-						// if not duplicates
-						return new resHandler.ApiResponse(
-							resHandler.ApiResponse.CODE_OK,
-							resHandler.ApiResponse.RESULT_OK,
-							"not duplicates");
-					}
-					else {
-						return new resHandler.ApiResponse(
-							resHandler.ApiResponse.CODE_OK,
-							resHandler.ApiResponse.RESULT_OK,
-							"duplicates");
-					}
-				}
-				else {
-					return new resHandler.ApiResponse(
-						resHandler.ApiResponse.CODE_INVALID_PARAMETERS,
-						resHandler.ApiResponse.RESULT_FAIL,
-						"invalid parameter");
-				}
-			}
-			catch (err) {
-				return new resHandler.ApiResponse(
-					resHandler.ApiResponse.CODE_SERVER_FAULT,
-					resHandler.ApiResponse.RESULT_ERROR,
-					"server fault");
-			}
+  * 쿼리문자열 둘 다 필수사항입니다.
+
+<br/>
+
+  ## **리뷰 조회**
+----
+  사용자가 작성한 리뷰 리스트를 반환합니다.
+
+* **URL**
+
+  /user/{userId}/comments
+
+* **Method:**
+
+  `GET`
+  
+*  **URL Params**
+
+   **Required:**
+	<dl>
+	<dt>userId</dt>
+	<dd>사용자의 "_id" 필드값</dd>
+	</dl>
+
+* **Data Params**
+
+   None
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:** 
+	```
+	{ 
+		"result": "ok",
+		"comments": [
+			...
+		]
 	}
-	else {
-		return new resHandler.ApiResponse(
-			resHandler.ApiResponse.CODE_INVALID_PARAMETERS,
-			resHandler.ApiResponse.RESULT_FAIL,
-			"invalid parameters");
+	```
+
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	<dt>comments</dt>
+	<dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_CommentModel">CommentModel</a>&gt;</dd>
+	<dd>요청이 성공한 경우 작성한 리뷰 목록</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:** 
+	```
+	{
+		"result": "fail",
+		"message": "not found"
 	}
-}
+	```
 
-/**
- * User delete API
- * 
- * Path: /{userId}/delete
- * Method: DELETE
- * 
- * Request
- * @param userId string required "_id" field of user
- * 
- * Response
- * @body result string required result of request
- * @body message string optional message about result
- */
-export async function deleteUser(req: express.Request, userId: string) {
-	
-	try {
-		const result = await model.UserModel.findById(userId).exec();
+  OR
 
-		if (!result) {
-			console.log("[api] user not found, _id: " + userId);
-			return new resHandler.ApiResponse(
-				resHandler.ApiResponse.CODE_NOT_FOUND,
-				resHandler.ApiResponse.RESULT_FAIL,
-				"user not found");
-		}
-
-		await result.remove();
-
-		return new resHandler.ApiResponse(
-			resHandler.ApiResponse.CODE_OK,
-			resHandler.ApiResponse.RESULT_OK);
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		"result": "error",
+		"message": "server fault"
 	}
-	catch (err) {
-		console.log("[api] user deletion error,\n", err);
-		
-		return new resHandler.ApiResponse(
-			resHandler.ApiResponse.CODE_SERVER_FAULT,
-			resHandler.ApiResponse.RESULT_ERROR,
-			"server fault");
+	```
+
+* **Sample Call:**
+
+  ```
+  GET /user/599297a54a03b51a11aa3d27/comments
+  ```
+
+* **Notes:**
+
+   None
+
+<br/>
+
+  ## **쿠폰 조회**
+----
+  사용자가 보유한 쿠폰 중, 사용 가능한 쿠폰 리스트를 반환합니다.
+
+* **URL**
+
+  /user/{userId}/coupons
+
+* **Method:**
+
+  `GEt`
+  
+*  **URL Params**
+
+   **Required:**
+	<dl>
+	<dt>userId</dt>
+	<dd>string</dd>
+	<dd>사용자의 "_id" 필드 값</dd>
+	</dl>
+
+* **Data Params**
+
+   None
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:** 
+	```
+	{ 
+		"result": "ok",
+		"coupons": [
+			...
+		]
 	}
-}
+	```
 
-/**
- * Update User to admin
- * 
- * Path: /{userId}/adminize
- * Method: PUT
- * 
- * Request
- * @param userId 
- * 
- * Response
- * @body result string required result of request
- * @body message string optional message about result
- */
-export async function updateUserToAdmin(req: express.Request, idUser: string) {
-	try {
-		const userFound = await model.UserModel.findById(idUser).exec();
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	<dt>coupons</dt>
+	<dd>Array&lt;<a href="https://github.com/Laterality/yummy-dishes-REST/wiki/Model_CouponModel">CouponModel</a>&gt;</dd>
+	<dd>요청이 성공한 경우 쿠폰 리스트</dd>
+	</dl>
+ 
+* **Error Response:**
 
-		if (!userFound) {
-			return new resHandler.ApiResponse(
-				resHandler.ApiResponse.CODE_NOT_FOUND,
-				resHandler.ApiResponse.RESULT_FAIL,
-				"not found(user)");
-		}
-
-		(userFound as any)["is_admin"] = true;
-
-		await userFound.save();
-
-		return new resHandler.ApiResponse(
-			resHandler.ApiResponse.CODE_OK,
-			resHandler.ApiResponse.RESULT_OK);
-
-	} catch (err) {
-		console.log("[mongodb] error occurred while updating user\n", err);
-		return new resHandler.ApiResponse(
-			resHandler.ApiResponse.CODE_SERVER_FAULT,
-			resHandler.ApiResponse.RESULT_ERROR,
-			"server fault");
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:** 
+	```
+	{
+		"result": "fail",
+		"message": "not found"
 	}
-}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		"result": "error",
+		"message": "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  GET /user/599297a54a03b51a11aa3d27/coupons
+  ```
+
+* **Notes:**
+
+   None
+
+<br/>
+
+## **장바구니 추가**
+----
+  사용자의 장바구니에 제품을 추가합니다.
+
+* **URL**
+
+  /user/{userId}/add-bucket
+
+* **Method:**
+
+  `POST`
+  
+*  **URL Params**
+
+   **REQUIRED:**
+   <dl>
+   <dt>userId</dt>
+   <dd>string</dd>
+   <dd>사용자의 "_id" 필드값</dd>
+   </dl>
+
+* **Data Params**
+
+  **Body**
+
+  <dl>
+  <dt>product</dt>
+  <dd>string</dd>
+  <dd>추가할 제품의 "_id" 필드값</dd>
+  <dt>quantity</dt>
+  <dd>integer</dd>
+  <dd>제품의 수량</dd>
+  </dl>
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:** 
+	```
+	{ 
+		"result": "ok"
+	}
+	```
+
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:**
+	```
+	{
+		"result": "fail",
+		"message": "not found(user)"
+	}
+	```
+	```
+	{
+		"result": "fail",
+		"message": "not found(product)"
+	}
+	```
+
+  * **Code:** 405 INVALID PARAMETERS <br/>
+    **Content:** 
+	```
+	{
+		"result": "fail",
+		"message": "invalid parameters"
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		"result": "error",
+		"message": "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  {
+	"productId": "...",
+	"quantity": 1,
+  }
+  ```
+
+* **Notes:**
+
+   none
+
+<br/>
+
+## **수량 변경**
+----
+  장바구니에 추가된 제품의 수량을 변경합니다.
+
+* **URL**
+
+  /user/{userId}/update-bucket
+
+* **Method:**
+
+  `PUT`
+  
+*  **URL Params**
+
+   **REQUIRED:**
+   <dl>
+   <dt>userId</dt>
+   <dd>string</dd>
+   <dd>사용자의 "_id" 필드값</dd>
+   </dl>
+
+* **Data Params**
+
+  **Body**
+
+  <dl>
+  <dt>product</dt>
+  <dd>string</dd>
+  <dd>변경할 제품의 "_id" 필드값</dd>
+  <dt>quantity</dt>
+  <dd>integer</dd>
+  <dd>변경될 수량</dd>
+  </dl>
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:** 
+	```
+	{ 
+		"result": "ok"
+	}
+	```
+
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:**
+	```
+	{
+		"result": "fail",
+		"message": "not found(user)"
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		"result": "error",
+		"message": "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  {
+	"product": "...",
+	"quantity": 3
+  }
+  ```
+
+* **Notes:**
+
+   * 장바구니에 product와 일치하는 제품이 없는 경우에는 200 응답을 반환하되, message에 "not updated: bucket has no matched product"가 전달됩니다.
+
+<br/>
+
+## **장바구니의 제품 제거**
+----
+  장바구니에 추가된 제품을 제거합니다.
+
+* **URL**
+
+  /user/{userId}/delete-from-bucket
+
+* **Method:**
+
+  `PUT`
+  
+*  **URL Params**
+
+   **REQUIRED:**
+   <dl>
+   <dt>userId</dt>
+   <dd>string</dd>
+   <dd>사용자의 "_id" 필드값</dd>
+   </dl>
+
+* **Data Params**
+
+  **Body**
+
+  <dl>
+  <dt>product</dt>
+  <dd>string</dd>
+  <dd>제거할 제품의 "_id" 필드값</dd>
+  </dl>
+
+* **Success Response:**
+
+  * **Code:** 200 <br/>
+    **Content:** 
+	```
+	{ 
+		"result": "ok"
+	}
+	```
+
+	<dl>
+	<dt>result</dt>
+	<dd>string</dd>
+	<dd>요청에 대한 처리 결과["ok", "fail", "error"]</dd>
+	<dt>message</dt>
+	<dd>string</dd>
+	<dd>처리 결과에 대한 추가 메시지</dd>
+	</dl>
+ 
+* **Error Response:**
+
+  * **Code:** 404 NOT FOUND <br/>
+    **Content:**
+	```
+	{
+		"result": "fail",
+		"message": "not found(user)"
+	}
+	```
+
+  OR
+
+  * **Code:** 500 SERVER FAULT <br/>
+    **Content:**
+	```
+	{
+		"result": "error",
+		"message": "server fault"
+	}
+	```
+
+* **Sample Call:**
+
+  ```
+  {
+	"product": "..."
+  }
+  ```
+
+* **Notes:**
+
+   * 장바구니에 product와 일치하는 제품이 없는 경우에는 200 응답을 반환하되, message에 "not deleted: bucket has no matched product"가 전달됩니다.
